@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wavelength by Tata</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background-color: #f0f2f5; 
+            margin: 0;
+        }
+        .game-card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08); 
+            width: 380px;
+            text-align: center;
+        }
+        
+        .category-container {
+            margin-bottom: 12px;
+        }
+        #inputCategory {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #555;
+            box-sizing: border-box;
+            outline: none;
+            background-color: #f8f9fa;
+        }
+        #inputCategory:focus {
+            border-color: #007bff;
+            background-color: #fff;
+        }
+
+        .clue-container {
+            background: #fff8e1;
+            border: 2px dashed #ffc107;
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .clue-label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #333;
+            margin-right: 8px;
+        }
+        #inputClue {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            width: 100%;
+            outline: none;
+        }
+        #inputClue::placeholder { color: #aaa; font-weight: normal; }
+
+        .labels-container { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 20px; 
+        }
+        .label-input {
+            width: 90px;
+            padding: 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            background: white;
+        }
+        .label-left { border: 2px solid #ff9800; color: #ff9800; }
+        .label-right { border: 2px solid #2196f3; color: #2196f3; }
+        
+        input:read-only { cursor: default; }
+
+        .dial-wrapper { 
+            position: relative; 
+            width: 320px; 
+            height: 160px; 
+            background: #e0e0e0; 
+            border-radius: 160px 160px 0 0; 
+            overflow: hidden; 
+            margin: 0 auto 10px; 
+            border: 3px solid #ccc; 
+            border-bottom: none; 
+            cursor: pointer;
+            touch-action: none; 
+        }
+        
+        /* Target Zone Area */
+        .target-zone { 
+            position: absolute; 
+            bottom: -160px; 
+            left: 50%; 
+            width: 320px; 
+            height: 320px; 
+            margin-left: -160px;
+            border-radius: 50%; 
+            background: conic-gradient(from -20deg at 50% 50%, 
+                #f4a261 0deg 8deg,     
+                #e9c46a 8deg 16deg,    
+                #2a9d8f 16deg 24deg,   
+                #e9c46a 24deg 32deg,   
+                #f4a261 32deg 40deg,  
+                transparent 40deg 360deg
+            ); 
+            transform-origin: 50% 50%; 
+            transition: opacity 0.3s ease; 
+        }
+
+        .score-num {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+            transform-origin: 0 0;
+        }
+        
+        .needle { 
+            position: absolute; 
+            bottom: 0; left: 50%; 
+            width: 6px; height: 150px; 
+            background: #ff3b30; 
+            transform-origin: bottom center; 
+            border-radius: 6px; 
+            z-index: 10;
+            pointer-events: none;
+            display: none; 
+        }
+
+        .instruction {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 20px;
+            display: none; 
+        }
+
+        button { 
+            background: #007bff; color: white; border: none; padding: 14px 24px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%;
+        }
+        button:hover { background: #0056b3; }
+
+        #resultText { 
+            margin-top: 15px; 
+            font-weight: bold; 
+            font-size: 1.1rem; 
+            min-height: 24px; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        
+        <div class="category-container">
+            <input type="text" id="inputCategory" placeholder="Kategori">
+        </div>
+
+        <div class="clue-container">
+            <span class="clue-label">Clue:</span>
+            <input type="text" id="inputClue" placeholder='"Ketik di sini..."'>
+        </div>
+        
+        <div class="labels-container">
+            <input type="text" id="inputLeft" class="label-input label-left" placeholder="Kiri">
+            <input type="text" id="inputRight" class="label-input label-right" placeholder="Kanan">
+        </div>
+        
+        <div class="dial-wrapper" id="dial">
+            <div class="target-zone" id="targetZone">
+                <span class="score-num" style="transform: translate(-50%, -50%) rotate(-16deg) translateY(-140px)">2</span>
+                <span class="score-num" style="transform: translate(-50%, -50%) rotate(-8deg) translateY(-140px)">3</span>
+                <span class="score-num" style="transform: translate(-50%, -50%) rotate(0deg) translateY(-140px)">4</span>
+                <span class="score-num" style="transform: translate(-50%, -50%) rotate(8deg) translateY(-140px)">3</span>
+                <span class="score-num" style="transform: translate(-50%, -50%) rotate(16deg) translateY(-140px)">2</span>
+            </div>
+            <div class="needle" id="needle"></div>
+        </div>
+        
+        <p class="instruction" id="instruction">*Geser atau klik area abu-abu untuk memindahkan jarum merah</p>
+        
+        <button id="mainBtn">Berikan ke Penebak</button>
+        <p id="resultText"></p>
+
+    </div>
+
+    <script>
+        const inputCategory = document.getElementById('inputCategory');
+        const inputClue = document.getElementById('inputClue');
+        const inputLeft = document.getElementById('inputLeft');
+        const inputRight = document.getElementById('inputRight');
+        
+        const dial = document.getElementById('dial');
+        const targetZone = document.getElementById('targetZone');
+        const needle = document.getElementById('needle');
+        
+        const instruction = document.getElementById('instruction');
+        const mainBtn = document.getElementById('mainBtn');
+        const resultText = document.getElementById('resultText');
+
+        let gameState = 'SETUP'; 
+        let targetAngle = 90;
+        let guessAngle = 90;
+        let isDragging = false;
+
+        function initSetup() {
+            targetAngle = Math.floor(Math.random() * 130) + 25;
+            targetZone.style.transform = `rotate(${targetAngle - 90}deg)`;
+            targetZone.style.opacity = '1';
+            needle.style.display = 'none';
+
+            inputCategory.readOnly = false;
+            inputClue.readOnly = false;
+            inputLeft.readOnly = false;
+            inputRight.readOnly = false;
+            
+            inputCategory.value = '';
+            inputClue.value = '';
+            inputLeft.value = '';
+            inputRight.value = '';
+            resultText.innerText = '';
+
+            mainBtn.innerText = 'Berikan ke Penebak';
+            mainBtn.style.background = '#007bff';
+            instruction.style.display = 'none';
+            gameState = 'SETUP';
+        }
+
+        initSetup();
+
+        mainBtn.addEventListener('click', () => {
+            if (gameState === 'SETUP') {
+                if (!inputClue.value || !inputLeft.value || !inputRight.value) {
+                    alert("Isi dulu Kategori, Clue, Kiri, dan Kanan!");
+                    return;
+                }
+                
+                gameState = 'GUESS';
+                targetZone.style.opacity = '0'; 
+                
+                needle.style.display = 'block';
+                guessAngle = 90; 
+                needle.style.transform = `translateX(-50%) rotate(0deg)`;
+
+                inputCategory.readOnly = true;
+                inputClue.readOnly = true;
+                inputLeft.readOnly = true;
+                inputRight.readOnly = true;
+
+                mainBtn.innerText = 'Buka Jawaban!';
+                instruction.style.display = 'block';
+            } 
+            else if (gameState === 'GUESS') {
+                gameState = 'REVEAL';
+                targetZone.style.opacity = '1'; 
+                instruction.style.display = 'none';
+                
+                const diff = Math.abs(targetAngle - guessAngle);
+                
+                if (diff <= 4) {
+                    resultText.innerHTML = '<b>Mantap ! (4 Poin)';
+                    resultText.style.color = '#2a9d8f';
+                } else if (diff <= 12) {
+                    resultText.innerHTML = '<b>Nyaris! (3 Poin)';
+                    resultText.style.color = '#e9c46a';
+                } else if (diff <= 20) {
+                    resultText.innerHTML = '<b>Bolehlah (2 Poin)';
+                    resultText.style.color = '#f4a261';
+                } else {
+                    resultText.innerHTML = '<b>Zonk! (0 Poin)';
+                    resultText.style.color = '#e76f51';
+                }
+
+                mainBtn.innerText = 'Main Ulang';
+                mainBtn.style.background = '#6c757d'; 
+            }
+            else if (gameState === 'REVEAL') {
+                initSetup(); 
+            }
+        });
+
+        function updateNeedlePosition(e) {
+            if (gameState !== 'GUESS') return;
+            
+            const rect = dial.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.bottom; 
+            
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const x = clientX - centerX;
+            const y = centerY - clientY; 
+            
+            let angle = Math.atan2(y, x) * (180 / Math.PI);
+            let finalAngle = 180 - angle;
+            
+            if (finalAngle < 0) finalAngle = 0;
+            if (finalAngle > 180) finalAngle = 180;
+            
+            guessAngle = finalAngle;
+            needle.style.transform = `translateX(-50%) rotate(${guessAngle - 90}deg)`;
+        }
+
+        dial.addEventListener('mousedown', (e) => { isDragging = true; updateNeedlePosition(e); });
+        window.addEventListener('mousemove', (e) => { if(isDragging) updateNeedlePosition(e); });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        
+        dial.addEventListener('touchstart', (e) => { isDragging = true; updateNeedlePosition(e); });
+        window.addEventListener('touchmove', (e) => { if(isDragging) updateNeedlePosition(e); });
+        window.addEventListener('touchend', () => { isDragging = false; });
+    </script>
+</body>
+</html>
